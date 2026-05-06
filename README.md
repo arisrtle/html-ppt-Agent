@@ -1,17 +1,18 @@
 # Nora
 
-极简 Python Agent Runtime，
-极简,优雅,只保留核心基本功能,
-通过即插即用的skills 适配不同的垂直场景,专注企业生产力的AI Agent.
-支持 OpenAI-compatible LLM、Skills、工具策略控制和 WebUI 流式输出。
+> Minimal Python Agent Runtime – Enterprise AI Agent focused on core productivity.  
+> Clean, essential, pluggable via Skills. Supports OpenAI-compatible LLM, built-in tools, policy control, and WebUI streaming.
 
-Nora 的定位不是普通聊天机器人，而是一个最小执行内核：优先使用 Skills，其次使用 read/write/bash；如果现有工具解决不了，可直接插入符合能力要求的Skill。
+Nora is **not** a generic chatbot. It is a minimal execution kernel that prioritises:  
+1️⃣ **Skills first** – if a relevant Skill exists, activate it.  
+2️⃣ **Built‑in tools** – `read` / `write` / `bash`.  
+3️⃣ **Explicit failure** – if a task cannot be completed, Nora says so, without pretending to solve it.
 
-当前支持 Kimi / Qwen / DeepSeek / ChatGPT。
+---
 
-## 快速开始
+## Quick Start
 
-### 1. 安装依赖
+### 1. Install dependencies
 
 ```bash
 cd ../Nora
@@ -20,326 +21,254 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. 配置 API Key
+### 2. Configure API key
 
 ```bash
 cp .env.example .env
-# 编辑 .env，至少填入一个 provider 的 key
+# Edit .env – set at least one provider key, e.g.:
 # MOONSHOT_API_KEY=sk-...
 ```
 
-### 3. 启动
+### 3. Start Nora
 
 ```bash
-# 默认进入交互式 CLI
+# Interactive CLI
 python main.py
 
-# 单次 CLI
-python main.py "你好，我叫小明"
+# One‑shot CLI
+python main.py "Hello, my name is Xiao Ming"
 
 # WebUI
 python main.py webui
-# 打开 http://127.0.0.1:8000
+# Open http://127.0.0.1:8000
 ```
 
-## 目录结构
+---
 
-```text
+## Adding the HTML‑PPT Skill (Professional HTML Presentations)
+
+Nora can create **beautiful, professional HTML presentations** using the **html-ppt** skill. This skill provides a complete presentation studio with **36 themes**, **31 layouts**, **47 animations**, a true **presenter mode**, and full static HTML/CSS/JS output – no build step required.
+
+The skill is originally from the open‑source project:  
+👉 [https://github.com/lewislulu/html-ppt-skill](https://github.com/lewislulu/html-ppt-skill)
+
+### What I did
+
+- Built **Nora** – a free, open‑source AI agent that supports **pluggable Skills** (add or remove capabilities without touching the core runtime).  
+- Adapted the **html-ppt skill** to Nora’s Skill interface.  
+- **Modified parts of the skill’s code to improve its compatibility and reliability on Windows systems** (original scripts assumed Unix‑like environments).  
+- Packaged it as a ready‑to‑use Skill that Nora can activate on demand.
+
+### Prerequisite: Install Git Bash (Windows only)
+
+The html-ppt skill uses shell scripts (e.g., `./scripts/new-deck.sh`, `./scripts/render.sh`).  
+**On Windows, you must have Git Bash installed** to run these scripts.
+
+- Download Git for Windows: [https://git-scm.com/downloads/win](https://git-scm.com/downloads/win)  
+- During installation, select **“Git Bash Here”** and **“Use Git from the Windows Command Prompt”** (or “Use Git and optional Unix tools from the Command Prompt”).  
+- After installation, you can open **Git Bash** from the Start Menu or right‑click a folder.
+
+> ✅ **macOS / Linux** users do not need Git Bash – the standard terminal works fine.
+
+### Step 1 – Install the html-ppt Skill
+
+The skill is **already included** in Nora’s `skills/` directory. If you are starting from scratch or want the latest version:
+
+```bash
+# Clone the original repository (optional – the skill is bundled)
+git clone https://github.com/lewislulu/html-ppt-skill.git
+# Then copy the skill folder into Nora/skills/html-ppt/
+```
+
+**Or simply ensure the `skills/html-ppt/` folder exists** (it comes pre‑installed with Nora). The structure should look like:
+
+```
+Nora/skills/html-ppt/
+├── SKILL.md              # Agent‑facing description and instructions
+├── assets/               # themes, animations, runtime
+├── templates/            # 15+ full decks, 31 single‑page layouts
+├── scripts/              # helper scripts (new-deck.sh, render.sh)
+└── references/           # detailed catalogs
+```
+
+### Step 2 – Run Nora
+
+Start Nora as usual:
+
+```bash
+python main.py webui
+```
+
+Nora automatically discovers the `html-ppt` skill and makes it available to the LLM.
+
+### Step 3 – Usage in Nora
+
+In the WebUI or CLI, you can now ask Nora to create presentations:
+
+**Example user requests:**
+
+> “Create an 8‑slide tech sharing presentation with a cyberpunk theme.”  
+> “Turn this outline into a pitch deck for investors.”  
+> “Make a Xiaohongshu‑style image post, 9 slides, soft pastel theme.”  
+> “Generate a presenter‑mode ready talk with speaker scripts on every slide.”
+
+Nora will:
+
+1. **Activate** the `html-ppt` skill.  
+2. Generate the HTML presentation using the appropriate theme, layout, and animations.  
+3. Save the output to `workspace/` (e.g., `workspace/my-presentation/`).  
+4. Provide a **download link** so you can open the `.html` file in any browser.
+
+### What you can do with the html-ppt skill
+
+| Feature | Count | Notes |
+|---------|-------|-------|
+| **Themes** | 36 | Including cyberpunk, minimal white, xiaohongshu, glassmorphism, etc. |
+| **Full‑deck templates** | 15 | Pitch deck, product launch, weekly report, course module, etc. |
+| **Page layouts** | 31 | Cover, TOC, two‑column, timeline, mindmap, dashboard, etc. |
+| **Animations** | 47 | 27 CSS (fade, rise‑in, glitch) + 20 Canvas FX (particle burst, knowledge graph, neural net) |
+| **Presenter mode** | ✅ | Press `S` to open a dedicated presenter window with slide preview, speaker script, and timer. |
+
+**Keyboard shortcuts (in any generated deck):**  
+`← →` / `Space` – navigate  
+`F` – fullscreen  
+`S` – open presenter mode  
+`N` – quick notes drawer  
+`O` – slide overview grid  
+`T` – cycle through themes  
+`#` (or `?slide=N`) – deep link
+
+### Windows‑specific improvements I made
+
+The original html-ppt skill assumed a Unix shell. I modified:
+
+- **Path separators** – changed hardcoded `/` to `os.path.join()` logic where the skill calls external scripts.  
+- **Script invocation** – the skill now detects the OS and uses `bash` (via Git Bash) on Windows instead of assuming `/bin/bash`.  
+- **File permissions** – scripts like `new-deck.sh` are called with `bash script.sh` rather than `./script.sh` to avoid permission errors.  
+- **Line endings** – ensured all shell scripts are checked out with LF line endings (or converted automatically).
+
+**As long as Git Bash is installed and available in your PATH**, the skill works seamlessly on Windows.
+
+---
+
+## Directory Structure (highlighting the html-ppt skill)
+
+```
 Nora/
-├── core/             # Agent loop、LLM、Skill、ToolRegistry、ToolPolicy
-├── tools_builtin/    # read / write / bash / activate_skill
-├── skills/           # 可插拔 Skill 目录
-├── adapters/         # CLI 和 FastAPI WebUI
-├── webui/            # 单文件前端
-├── data/             # 可选运行数据目录
-├── uploads/          # 用户上传输入
-├── workspace/        # Agent 默认输出目录
-├── logs/             # 日志
-├── config.yaml       # Provider、Skill、Agent、ToolPolicy 配置
-└── main.py           # 统一入口
+├── core/             # Agent loop, LLM, Skill registry, ToolPolicy
+├── tools_builtin/    # read, write, bash, activate_skill
+├── skills/
+│   ├── html-ppt/           # 👈 the presentation skill
+│   │   ├── SKILL.md
+│   │   ├── assets/
+│   │   ├── templates/
+│   │   ├── scripts/
+│   │   └── references/
+│   └── ... (other skills)
+├── adapters/         # CLI & FastAPI WebUI
+├── webui/            # Single‑file frontend
+├── uploads/          # User uploaded files
+├── workspace/        # Generated presentations go here
+├── logs/             # Log files
+├── config.yaml       # Configuration
+└── main.py           # Entry point
 ```
 
-## 核心设计
+---
 
-### 执行优先级
+## Core Design (unchanged)
 
-Agent 的行为优先级：
+### Execution priority
 
-1. 有相关 Skill：先 `activate_skill`，再按 Skill 说明执行。
-2. 没有相关 Skill：尽量用 `read` / `write` / `bash` 完成任务。
-3. 工具无法完成：直接说明当前缺少对应能力，不用普通大模型话术假装解决。
+1. **Relevant Skill** → call `activate_skill`, then follow the skill’s instructions.  
+2. **No relevant Skill** → use `read` / `write` / `bash` to complete the task.  
+3. **Cannot complete** → state the limitation clearly, do not hallucinate a solution.
 
-当用户询问当前文件、目录、数据库、命令输出或本机状态时，Agent 应先用工具检查，不应凭常识回答“无法访问”。
+### ToolRegistry & ToolPolicy
 
-### Agent Loop
-
-`Agent.run()` 每次执行一轮无状态任务：
-
-1. 构建 system prompt 和用户消息。
-2. 调用 LLM。
-3. 如果 LLM 返回 `tool_calls`，逐个执行工具。
-4. 把结构化工具结果作为 JSON 塞回 LLM 上下文。
-5. 直到 LLM 返回最终文本，或达到最大迭代次数。
-
-### ToolRegistry
-
-`ToolRegistry` 负责统一管理工具：
-
-- 注册 OpenAI function calling schema。
-- 执行工具 handler。
-- 调用 `ToolPolicy` 做 allow / confirm / block 判断。
-- 把工具执行结果包装成结构化 `ToolResult`。
-
-工具结果格式：
-
-```json
-{
-  "ok": true,
-  "data": "...",
-  "error": null,
-  "meta": {}
-}
-```
-
-错误结果格式：
-
-```json
-{
-  "ok": false,
-  "data": null,
-  "error": {
-    "type": "ConfirmationRequired",
-    "message": "命令命中风险确认规则: rm ",
-    "recoverable": true
-  },
-  "meta": {
-    "confirmation": {
-      "id": "pending-confirmation-id",
-      "tool_name": "bash",
-      "args": {"command": "rm workspace/a.txt"},
-      "reason": "命令命中风险确认规则: rm ",
-      "risk_level": "medium"
-    }
-  }
-}
-```
-
-### ToolPolicy
-
-工具策略采用“三层策略”：
-
-1. 明显危险：直接 block。
-2. 有风险但合理：要求用户确认。
-3. 普通行为：默认 allow。
-
-策略默认是自由优先，只保留少量高危 block 和必要确认。命中 `confirm` 时，WebUI 会弹出确认框并在工具步骤里显示“确认执行”按钮；用户点击按钮，或在仍有待确认项时输入“确认”，后端都会执行原始 pending tool call，而不是让模型重新猜命令。
-
-```yaml
-tool_policy:
-  default: allow
-  block_tools: []
-  confirm_tools: []
-  bash:
-    blocked_patterns:
-      - "rm -rf /"
-      - "sudo"
-      - "shutdown"
-      - "reboot"
-      - "> /dev/"
-    confirm_patterns:
-      - "rm "
-      - "mv "
-      - "chmod "
-      - "chown "
-  write:
-    confirm_paths:
-      - ".env"
-      - "config.yaml"
-```
+- **Registry** manages OpenAI function schemas, executes handlers, and applies `ToolPolicy` (allow / confirm / block).  
+- **Policy** is freedom‑first: only dangerous operations are blocked or require confirmation.  
+- In the WebUI, confirmation requests pop up a button; once confirmed, the original tool call is executed without asking the model to regenerate it.
 
 ### Skills
 
-Skill 是文档驱动的能力扩展。启动时只把 name 和 description 放进 catalog；真正需要时，LLM 会调用 `activate_skill` 加载完整 `SKILL.md`。
+Skills are **documentation‑driven**. Only `name` and `description` are loaded at startup. When the LLM calls `activate_skill`, the full `SKILL.md` is loaded. This keeps context lean and prevents guesswork.
 
-这样可以避免把所有技能说明一次性塞进上下文，也能减少模型乱猜脚本用法。
+---
 
-## 内置工具
+## Built‑in Tools (reminder)
 
-| 工具 | 说明 |
-|------|------|
-| `read` | 读取文本文件，最多返回 10000 字符 |
-| `write` | 写入文本文件，只允许写入配置的 workspace 目录 |
-| `bash` | 执行 shell 命令，返回结构化 `exit_code/stdout/stderr`，受 ToolPolicy 管控 |
-| `activate_skill` | 按需加载 Skill 的完整说明 |
+| Tool | Description |
+|------|-------------|
+| `read` | Read text files (max 10k chars) |
+| `write` | Write text files – restricted to `workspace/` |
+| `bash` | Execute shell commands – returns `exit_code/stdout/stderr`, controlled by `ToolPolicy` |
+| `activate_skill` | Load full documentation of a skill on demand |
 
-目录约定：
+**Directory conventions:**  
+- `uploads/` – user input area.  
+- `workspace/` – default output for generated files (presentations, documents, etc.).  
+- After writing to `workspace/`, Nora provides a download link: `/download/<relative_path>`.
 
-- `uploads/` 是用户上传给 Agent 的输入区。
-- `workspace/` 是 Agent 生成文件的默认输出区。
-- `logs/` 是系统日志目录，不作为 Agent 工作产物目录。
-- 生成或修改 `workspace/` 下的文件后，Agent 应在最终回复中提供下载链接：`/download/<相对路径>`。
+---
 
-默认工作区可以在 `config.yaml` 中调整：
+## WebUI & API (unchanged)
+
+- **Streaming SSE** – `assistant_delta`, `tool_result`, `confirmation_required`, `agent_done`, `agent_error`.  
+- **Session history** – stored in memory (per service process). Each session keeps up to 20 messages; truncates when exceeding 80k characters.  
+- **File download** – `GET /download/{path}` (restricted to `workspace/`).  
+- **Confirmation** – `POST /api/tool/confirm` with `confirmation_id`.
+
+---
+
+## Switching LLM
+
+Edit `config.yaml`:
 
 ```yaml
-workspace:
-  dir: ./workspace
+active_provider: qwen
 ```
 
-## Web API
+Or use the WebUI dropdown. Providers without an API key are disabled.
 
-### 普通接口
+---
 
-```http
-POST /api/chat
-```
+## Current Boundaries
 
-请求：
+- Confirmations are in‑memory – lost if the service restarts.  
+- `bash` is powerful – suitable for trusted local use. Add sandboxing before deploying publicly.  
+- New capabilities should be added as **Skills**, not to the core runtime.  
+- **Windows users must have Git Bash installed** to use the html-ppt skill’s helper scripts.
 
-```json
-{
-  "text": "查询薪资最高的3个员工",
-  "attachments": [],
-  "provider": "kimi",
-  "session_id": "browser-session-id"
-}
-```
+---
 
-`attachments` 来自 `/api/upload`，结构示例：
+## Adding Your Own Skill
 
-```json
-{
-  "path": "uploads/xxx.docx",
-  "name": "方案.docx",
-  "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  "size": 12345
-}
-```
+1. Create a directory under `skills/` (lowercase letters, numbers, hyphens).  
+2. Add a `SKILL.md` with YAML frontmatter.  
+3. Optionally place scripts in `scripts/`.  
+4. Restart Nora.
 
-响应：
-
-```json
-{
-  "reply": "...",
-  "steps": [
-    {
-      "type": "tool_call",
-      "name": "activate_skill",
-      "args": {"name": "sqlite-sample"},
-      "result": {"ok": true, "data": "...", "error": null, "meta": {}}
-    }
-  ]
-}
-```
-
-### 流式接口
-
-```http
-POST /api/chat/stream
-```
-
-返回 `text/event-stream`，事件类型：
-
-| 事件 | 说明 |
-|------|------|
-| `agent_start` | Agent 开始处理 |
-| `assistant_delta` | LLM 文本增量输出 |
-| `tool_result` | 一个工具步骤完成 |
-| `confirmation_required` | 工具命中确认策略 |
-| `agent_done` | 最终回复完成 |
-| `agent_error` | 后端执行异常 |
-
-当前支持 token delta 和工具步骤事件。工具调用本身仍然遵循模型 function calling 协议：模型决定调用工具后，后端执行工具并把结构化结果推给前端。
-
-### WebUI 会话历史
-
-WebUI 使用 `sessionStorage` 保存当前标签页的 `session_id`，后端用内存保存该 session 的短期历史。
-
-- 历史只在本次服务进程内有效，服务重启后清空。
-- 同一个标签页刷新后仍使用原 session；关闭标签页后由浏览器丢弃。
-- 每个 session 最多保留最近 20 条 user/assistant 文本消息。
-- 当历史总字符数超过 80000 时，从最旧消息开始截断。
-- 不做语义相关性筛选，不做长期记忆。
-- WebUI 的“新对话”按钮会清空当前 session 并创建新 session。
-
-### 下载 workspace 文件
-
-```http
-GET /download/{file_path}
-```
-
-只允许下载配置的 workspace 目录内文件。示例：
-
-```markdown
-[下载文件](/download/report.docx)
-```
-
-### 确认执行接口
-
-```http
-POST /api/tool/confirm
-```
-
-请求：
-
-```json
-{
-  "confirmation_id": "pending-confirmation-id"
-}
-```
-
-响应会返回被确认执行的工具 step。WebUI 会自动调用这个接口，通常不需要手写请求。
-
-## 添加新 Skill
-
-1. 在 `skills/` 下创建目录，名称只能包含小写字母、数字和连字符。
-2. 新建 `SKILL.md`，必须包含 YAML frontmatter。
-3. 如需脚本，放到该 skill 的 `scripts/` 目录。
-4. 重启 Agent 后自动扫描。
-
-示例：
+Example `SKILL.md`:
 
 ```markdown
 ---
 name: my-skill
-description: 一句话说明这个 skill 什么时候应该被使用。
+description: When to use this skill – one sentence.
 ---
 
 # My Skill
 
 ## How to use
 
-运行脚本：
+Run the script:
 
     python skills/my-skill/scripts/run.py
 ```
 
-内置的 `sqlite-sample` 演示了通过 Skill 查询 SQLite 数据库：
+The built‑in `html-ppt` and `markitdown` skills follow the same pattern.
 
-```bash
-python skills/sqlite-sample/scripts/query.py --sql "SELECT * FROM employees"
-```
+---
 
-内置的 `office-io` 演示了通过 Skill 读写常见办公文件：
-
-```bash
-python skills/office-io/scripts/office.py read uploads/example.docx
-python skills/office-io/scripts/office.py write-xlsx workspace/table.xlsx --json '[{"姓名":"张三","薪资":18000}]'
-```
-
-## 切换 LLM
-
-编辑 `config.yaml`：
-
-```yaml
-active_provider: qwen
-```
-
-或在 WebUI 右上角切换 provider。未配置 API Key 的 provider 会在前端禁用。
-
-## 当前边界
-
-- 用户确认目前是 WebUI 内存态 pending confirmation：服务重启后待确认项会丢失。
-- WebUI 已支持 SSE，包括 `assistant_delta` 文本增量和工具步骤事件。
-- `bash` 仍然是高自由度工具，适合本地可信使用；对外部署前应继续加强沙箱和审计。
-- 垂直能力应优先通过 Skills 扩展，不进入核心 runtime。
+**Enjoy using Nora – your minimal, skill‑ready AI agent.**  
+Now you can create stunning HTML presentations, convert documents to Markdown, and extend functionality with any Skill you need.
